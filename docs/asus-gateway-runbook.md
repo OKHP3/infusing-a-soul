@@ -4,6 +4,21 @@ Last verified: 2026-09-26
 
 This runbook records the verified operating path for Glee-fully on GJS-LAPTOP, the ASUS Windows system. It is an operational companion to the persona source files. It does not contain credentials or replace the external OpenClaw configuration.
 
+## Inference outage and reroute (2026-11-30)
+
+**Symptom.** "OpenClaw requires working inference: Nothing is listening at http://100.87.4.93:1234." The gateway, Companion, GitHub and secrets all looked healthy, but no model answered.
+
+**Root cause.** On 2026-11-06 the Mac Studio's LM Studio was hardened: Serve on Local Network turned **off** (loopback only) and Require Authentication turned **on**, with tokens only for the Mac's own OpenClaw and Open WebUI (see `mac-studio-local-ai-workbench/docs/22-lm-studio-tuning-and-remote-access-2026-09.md`). The laptop's primary model (`lmstudio/mistral-small-3.2-24b-instruct-2506-mlx` at `100.87.4.93:1234`) was never repointed and has been unreachable since. The "fetch failed" lines on 2026-11-25 were this.
+
+**Fix.** `scripts/fix-gateway-inference.ps1` (probe, then apply; `-ProbeOnly` is read-only) adds provider `ollama-mac` (`http://100.87.4.93:11434/v1`, the Mac's Ollama, which Tailscale Serve publishes tailnet-only) and sets the default primary to **`ollama-mac/gpt-oss:20b`**, the Mac's tested tool-calling agent model that Larry also uses, so the Mac holds one 20B-class model. Fallback and utility stay `ollama-local/granite4.1:3b` on the laptop GPU, and `ollama-mac/mistral-small3.1:24b` is allowed as an alternative. Then `scripts/fix-ollama-mac-credential.ps1` gives `ollama-mac` its own store-backed placeholder key, `OLLAMA_MAC_API_KEY`, limited to the Mac's address. The clone had copied `ollama-local`'s 12-character marker key, which doesn't resolve for another provider ("The configured credential could not be resolved"). The secrets audit is still clean.
+
+**Verified.** A fresh Companion session answered "pong, ollama-mac/gpt-oss:20b" with no fallback (about a minute, cold load). Probe pitfall: `gpt-oss` is a reasoning model, so a tiny `num_predict` returns an empty `response` while it is still "thinking". Allow 300 or more tokens and treat `thinking` as a valid output.
+
+**Still open.**
+- Sessions created before the switch keep their pinned model (the main session still shows Mistral Small 3.2 on LM Studio). Change the model chip in those sessions to gpt-oss 20B.
+- The Companion's **gateway web chat** reports "Web Chat Unavailable: Open Connection settings to finish pairing with a gateway", although the gateway connection itself is healthy. Its HTTP credential handoff is refused by the managed-gateway port-ownership check (`ManagedLocalGatewayPortProvenanceService`), and the exact reason is only in the Companion log. Workaround applied: Settings > General > "Use gateway's web chat interface" is **off**, so the native chat is used. Possibly related to the 2026-11-25 `Delegate=yes` unit change; unconfirmed.
+- To use LM Studio's MLX models from the laptop again, either set up LM Link on Windows or publish `:1234` with `tailscale serve` plus a laptop-specific token. Both are Mac-side decisions.
+
 ## Updating the gateway (procedure added 2026-11-25)
 
 The Companion app and the gateway update on separate tracks. Companion updates itself. The gateway inside the `OpenClawGateway` WSL distro does not, so it drifts behind until someone updates it by hand.

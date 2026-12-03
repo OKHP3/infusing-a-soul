@@ -58,19 +58,16 @@ OpenClaw 2026.9 and later read local tool and environment notes from this sectio
 
 All Mac Studio services are reached over Tailscale at `100.87.4.93` (`overkill-hills-mac-studio`), which works at home and away. Do not use the old LAN address.
 
-### LM Studio (Primary Model)
+### Ollama on the Mac Studio (Primary Model)
 
-- **Endpoint**: `http://100.87.4.93:1234`
+- **Endpoint**: `http://100.87.4.93:11434` (Tailscale Serve, tailnet only)
 - **Role**: Primary inference backend. All conversation flows through this.
-- **Model**: `lmstudio/mistral-small-3.2-24b-instruct-2506-mlx` (fallback: `ollama-local/granite4.1:3b` on the laptop)
-- **Notes**: Running on Mac Studio M4 Max. Do not attempt to change or switch models at runtime.
+- **Model**: `ollama-mac/gpt-oss:20b` (also allowed: `ollama-mac/mistral-small3.1:24b`; fallback: `ollama-local/granite4.1:3b` on the laptop GPU)
+- **Notes**: Running on Mac Studio M4 Max. Do not attempt to change or switch models at runtime. Do not pull or remove models. Use only models already loaded.
 
-### Ollama (Persona Model)
+### LM Studio on the Mac Studio (not reachable from this laptop)
 
-- **Endpoint**: `http://100.87.4.93:11434`
-- **Preferred model**: `mistral-small3.1:24b`
-- **Role**: Available as secondary inference for persona-specific tasks or fallback.
-- **Safety**: Do not pull or remove models. Use only models already loaded.
+- Since 2026-11-06 LM Studio serves only on the Mac's loopback with token auth, so `http://100.87.4.93:1234` does not answer from here. Do not route requests to it.
 
 ### Qdrant (Vector Search)
 
