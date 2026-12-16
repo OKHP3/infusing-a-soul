@@ -180,8 +180,8 @@
       "kind": "npm",
       "source": "https://registry.npmjs.org/lucide-react/latest",
       "reviewed_version": "1.61.0",
-      "recorded_version": "1.61.0",
-      "evidence": "Direct production dependency pinned by package-lock.json v3, observed 2026-10-22",
+      "recorded_version": "1.70.0",
+      "evidence": "Direct production dependency pinned by package-lock.json v3, observed 2026-12-16",
       "follow_up": "Review registry updates through a Dependabot PR; run checks before merging. No auto-merge."
     },
     {
@@ -210,8 +210,8 @@
       "kind": "npm",
       "source": "https://registry.npmjs.org/%40playwright%2Ftest/latest",
       "reviewed_version": "1.64.1",
-      "recorded_version": "1.64.1",
-      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-10-22",
+      "recorded_version": "1.65.0",
+      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-12-16",
       "follow_up": "Review registry updates through a Dependabot PR; run all browser projects before merging. No auto-merge."
     },
     {
@@ -260,8 +260,8 @@
       "kind": "npm",
       "source": "https://registry.npmjs.org/tailwindcss/latest",
       "reviewed_version": "4.3.3",
-      "recorded_version": "4.3.3",
-      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-10-22",
+      "recorded_version": "4.3.4",
+      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-12-16",
       "follow_up": "Review registry updates through a Dependabot PR; run checks before merging. No auto-merge."
     },
     {
@@ -280,8 +280,8 @@
       "kind": "npm",
       "source": "https://registry.npmjs.org/vite/latest",
       "reviewed_version": "8.3.5",
-      "recorded_version": "8.3.5",
-      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-10-22",
+      "recorded_version": "8.3.6",
+      "evidence": "Direct development dependency pinned by package-lock.json v3, observed 2026-12-16",
       "follow_up": "Review registry updates through a Dependabot PR; run checks before merging. No auto-merge."
     },
     {

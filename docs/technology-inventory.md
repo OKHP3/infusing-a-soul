@@ -12,12 +12,14 @@ The older inventory's claim that there was no root app was stale. The root app i
 
 ### Application and Replit runtime
 
+The npm versions and package counts below match `package-lock.json` at `3060173bf1501a56a247fe37ed8569875f1c51b7`, checked on 2026-12-16 UTC. The upstream review and host observations retain their original dates.
+
 | Item | Current evidence |
 | --- | --- |
 | App | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4; code editor/workbench runs Python in-browser via Pyodide |
-| npm production dependencies | `lucide-react` 1.61.0; `react` 19.3.1; `react-dom` 19.3.1 |
-| npm development dependencies | `@playwright/test` 1.64.1; `@tailwindcss/vite` 4.3.3; `@types/react` 19.3.0; `@types/react-dom` 19.3.0; `@vitejs/plugin-react` 6.1.2; `tailwindcss` 4.3.3; `typescript` 7.0.2; `vite` 8.3.5 |
-| Lock coverage | `package-lock.json` lockfileVersion 3 has 111 package records including the root (110 dependency records); exact versions are recorded for direct and transitive packages |
+| npm production dependencies | `lucide-react` 1.70.0; `react` 19.3.1; `react-dom` 19.3.1 |
+| npm development dependencies | `@playwright/test` 1.65.0; `@tailwindcss/vite` 4.3.3; `@types/react` 19.3.0; `@types/react-dom` 19.3.0; `@vitejs/plugin-react` 6.1.2; `tailwindcss` 4.3.4; `typescript` 7.0.2; `vite` 8.3.6 |
+| Lock coverage | `package-lock.json` lockfileVersion 3 contains the root, 112 records with resolved URLs, and six bundled dependencies (119 records total) |
 | Replit runtimes | Node 24.13.0, npm 11.6.2, Python 3.13.11 (observed in this Replit environment) |
 | `.replit` runtime | `npm run dev`; Node 24 and Python 3.13 modules; port 5000 exposed on 80 |
 | Replit Nix channel | `stable-25_05` |
@@ -149,7 +151,7 @@ On Linux, use `python` instead of `py -3`. Reports default to `.local/technology
 
 ## Portability and publication gates
 
-The lockfile contains 110 resolved package records. All downloads must use HTTPS on registry.npmjs.org. Replit package upgrades can write its internal firewall address into resolved fields. Run npm run normalize:lockfile after such upgrades, inspect the diff, then run npm run check:lockfile-portability. The normalizer changes only that exact known prefix and refuses changes beyond resolved URLs; locked versions and integrity values are preserved. CI checks portability before npm ci and tests the guard. The 29 affected original entries were independently matched to their official public tarballs and integrity hashes during this audit.
+All resolved package URLs must use HTTPS on registry.npmjs.org. Replit package upgrades can write its internal firewall address into resolved fields. Run npm run normalize:lockfile after such upgrades, inspect the diff, then run npm run check:lockfile-portability. The normalizer changes only that exact known prefix and refuses changes beyond resolved URLs; locked versions and integrity values are preserved. CI checks portability before npm ci and tests the guard. The 29 affected original entries were independently matched to their official public tarballs and integrity hashes during this audit.
 
 Node CI selects the latest stable patch of Node 24 with check-latest enabled. Audit CI now selects stable Python 3.15 patches; Windows and Replit interpreter observations above remain separate and were not upgraded by this change.
 
