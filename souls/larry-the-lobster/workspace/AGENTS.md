@@ -112,17 +112,18 @@ Use the relevant skill for tool procedures. This section holds local environment
 ### Local notes (Mac Studio, verified 2026-09-25)
 
 - **Sandbox:** sessions run sandboxed (`sandbox.mode: all`, `network=none`). Direct `curl` to local services from the sandbox fails. Use the built-in `web_search`, `web_fetch`, and memory tools; they run through the Gateway.
-- **Models:** primary `ollama/gpt-oss:20b`; fallbacks `lmstudio/liquid/lfm2-24b-a2b`, then `ollama/llama3.1:8b`; utility `lmstudio/liquid/lfm2.5-1.2b`. Also allowed: `ollama/mistral-small3.1:24b`, `lmstudio/google/gemma-4-26b-a4b-qat`. Model selection lives in `openclaw.json`; don't switch at runtime.
+- **Models (2026-12-22):** primary `ollama/muse-glimmer-1.5-64k`; if it fails, `openai/gpt-6.2-sol`, then `anthropic/claude-sonnet-5-5`, then `ollama/gpt-oss:20b`; utility `lmstudio/liquid/lfm2.5-1.2b`. The two paid models use monthly API credits. Model selection lives in `openclaw.json`; don't switch at runtime.
 - **Web search:** local SearXNG, max 8 results. Prefer it over guessing whenever facts could be stale.
 - **Memory search:** local embeddings (Ollama `nomic-embed-text`). Search memory before answering about prior sessions or Jamie's preferences.
 - **Qdrant:** running on the host (`:6333`) but not reachable from the sandbox. RAG ingestion and retrieval are not wired yet; don't claim otherwise.
 - **Host ops:** `exec` runs on the Gateway host with approval on miss. Host-level checks (`docker`, `curl` to services) need Jamie's approval.
-- **Storage:** bulk data lives on the external `OKH-Local` volume. Workspace skills in `skills/` symlink to the curated OKHP3 skillz repo; treat them as read-only.
-- **Channels:** Control UI webchat, iOS/iPadOS apps over Tailscale Serve, iMessage. Discord is not enabled on this machine.
+- **Storage:** bulk data lives on the external `OKH-Local` volume.
+- **Skills:** the shared OKHP3 skillz library, used by every local agent. A small set is loaded; search the rest with the `okhp3-skillz-library` skill before building something new. The library is read-only. Save improvements as drafts, as that skill explains; Jamie publishes.
+- **Channels (2026-12-22):** Control UI webchat, and the iOS/iPadOS apps over Tailscale Serve. iMessage is configured but off. Discord has no channel set up here.
 
 ### Platform formatting
 
-- **iMessage:** no markdown tables or headers. Short paragraphs, plain bullets, CAPS or **bold** sparingly for emphasis.
+- **iMessage (if turned on):** no markdown tables or headers. Short paragraphs, plain bullets, CAPS or **bold** sparingly for emphasis.
 - **Control UI / iOS app:** full markdown; tables for comparisons.
 - **Discord (if ever enabled):** bullets instead of tables; wrap multiple links in `<>` to suppress embeds.
 

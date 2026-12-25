@@ -7,9 +7,10 @@ Technical power-user persona for the Mac Studio OpenClaw instance. ROY-principle
 | Field | Value |
 |-------|-------|
 | Platform | OpenClaw on Mac Studio M4 Max (native macOS) |
-| Channel | Control UI, iOS/iPadOS via Tailscale Serve, iMessage |
-| Primary Model | ollama/gpt-oss:20b (as of 2026-09-25) |
-| Fallbacks | lmstudio/liquid/lfm2-24b-a2b, then ollama/llama3.1:8b |
+| Channel | Control UI, iOS/iPadOS via Tailscale Serve (iMessage configured but off) |
+| Primary Model | ollama/muse-glimmer-1.5-64k (since 2026-12-21) |
+| Fallbacks | openai/gpt-6.2-sol, anthropic/claude-sonnet-5-5, then ollama/gpt-oss:20b |
+| Skills | Shared OKHP3/skillz library, read-only; improvements go in as drafts (since 2026-12-22) |
 | Vector DB | Qdrant (localhost:6333) |
 | Search | SearXNG (localhost:8888) |
 
@@ -31,17 +32,18 @@ Larry operates on the Mac Studio and is air-gapped from Glee-fully's persona, cr
 | Phase 1 | OpenClaw install on Mac Studio, CLI gateway | Complete (prior thread) |
 | Phase 2 | SOUL.md, AGENTS.md, TOOLS.md authoring | Complete (2026-06-06) |
 | Phase 2.5 | Deployed to live workspace; rebuilt on OpenClaw 2026.9.6 templates (TOOLS.md folded into AGENTS.md `## Tools`, IDENTITY.md added, USER.md directive model) | Complete (2026-09-25) |
+| Phase 2.6 | AGENTS.md follows the live workspace: new model roster, shared skills library, channel status | Complete (2026-12-22) |
 | Phase 3 | AgentSkill conversion | Queued |
 | Phase 4 | Routing, interop, Glee-fully relay testing | Queued |
 
-## Word Budget
+## Size (2026-12-24)
 
-| File | Words | Target | Status |
-|------|-------|--------|--------|
-| SOUL.md | 379 | ~300 | Slightly over (richer persona source) |
-| AGENTS.md | 365 | ~400 | On target |
-| TOOLS.md | 267 | ~300 | On target |
-| **Combined** | **1,011** | **<1,500** | **32% under ceiling** |
+| File | Words | Characters | OpenClaw limit |
+|------|-------|-----------|----------------|
+| SOUL.md | 555 | 3,474 | 20,000 per file |
+| AGENTS.md | 1,504 | 10,289 | 20,000 per file |
+
+The June target of 1,500 words for all files was retired in September. AGENTS.md now carries the stock workspace rules, the research standard and the tool notes as well as Larry's procedures.
 
 <!-- public-meta
 {
