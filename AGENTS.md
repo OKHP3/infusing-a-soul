@@ -83,7 +83,7 @@ Persona-local `workspace/AGENTS.md` files apply only to their own persona direct
 ## Status and known inconsistencies
 
 - **Glee-fully**: As of 2026-09-24 the gateway is online under OpenClaw Windows Companion with a Mac Studio primary model and a laptop fallback, and the Night Shift smoke test passed. The live workspace still runs OpenClaw's default SOUL.md and AGENTS.md, and Discord is not connected. The referenced full source corpus is not present in this checkout, so corpus completeness is not verified here.
-- **Larry the Lobster**: Workspace files and research materials are present. The root README calls Larry planned, while the persona README records Phases 1 and 2 as complete. Treat deployment as unresolved until verified outside this repository.
+- **Larry the Lobster**: Workspace files and research materials are present. The persona README records a Mac Studio deployment on 2026-09-25, and the root README repeats that record. Live host state has not been rechecked, so verify it outside this repository before relying on it.
 - **AskJamie**: Workspace files drafted 2026-09-27 from askjamie.bot canon and repurposed as a private, draft-only email voice. Not deployed; mail connector and host are undecided.
 - **MurderBird**: Workspace files drafted 2026-09-27 from overkillhill.com canon. Not deployed.
 - **Phase 3 work**: Persona skill conversion is described as queued or next in the documentation. No persona skill directories contain authored skills in this checkout.
