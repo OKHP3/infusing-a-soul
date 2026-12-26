@@ -12,13 +12,13 @@ The older inventory's claim that there was no root app was stale. The root app i
 
 ### Application and Replit runtime
 
-The npm versions and package counts below match `package-lock.json` at `3060173bf1501a56a247fe37ed8569875f1c51b7`, checked on 2026-12-16 UTC. The upstream review and host observations retain their original dates.
+The npm versions and package counts below match `package-lock.json` at `9771e85648d8be077a6043dff74e85b7b7b0f6a8`, checked on 2026-12-26 UTC. The upstream review and host observations retain their original dates.
 
 | Item | Current evidence |
 | --- | --- |
 | App | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4; code editor/workbench runs Python in-browser via Pyodide |
-| npm production dependencies | `lucide-react` 1.70.0; `react` 19.3.1; `react-dom` 19.3.1 |
-| npm development dependencies | `@playwright/test` 1.65.0; `@tailwindcss/vite` 4.3.3; `@types/react` 19.3.0; `@types/react-dom` 19.3.0; `@vitejs/plugin-react` 6.1.2; `tailwindcss` 4.3.4; `typescript` 7.0.2; `vite` 8.3.6 |
+| npm production dependencies | `lucide-react` 1.94.0; `react` 19.3.1; `react-dom` 19.3.1 |
+| npm development dependencies | `@playwright/test` 1.66.1; `@tailwindcss/vite` 4.3.3; `@types/react` 19.3.4; `@types/react-dom` 19.3.0; `@vitejs/plugin-react` 6.3.1; `tailwindcss` 4.3.4; `typescript` 7.0.2; `vite` 8.3.6 |
 | Lock coverage | `package-lock.json` lockfileVersion 3 contains the root, 112 records with resolved URLs, and six bundled dependencies (119 records total) |
 | Replit runtimes | Node 24.13.0, npm 11.6.2, Python 3.13.11 (observed in this Replit environment) |
 | `.replit` runtime | `npm run dev`; Node 24 and Python 3.13 modules; port 5000 exposed on 80 |
