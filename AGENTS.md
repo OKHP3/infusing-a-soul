@@ -37,6 +37,7 @@ Out of scope unless explicitly requested:
 
 - `README.md`: project overview, persona inventory, method summary, hardware context, and license intent.
 - `docs/methodology.md`: three-layer corpus collection, distillation, and deployment model.
+- `docs/corpus-and-flywheel.md`: front matter standard, compartmentalization walls, flywheel, and article outline.
 - `docs/phase-2-soul-writing.md`: historical Glee-fully Phase 2 design record and word-budget rationale.
 - `docs/technology-inventory.md`: dated technology review, evidence boundaries, and upgrade procedure.
 - `docs/technology-versions.json`: machine-readable upstream baselines and dated installed-version evidence.
@@ -133,7 +134,7 @@ For persona changes, re-read all changed files and check that workspace word bud
 
 ## Related projects and anchors
 
-- Notion anchor: `https://app.notion.com/p/371812e0ced481d0b43cd6698a981709`
+- Corpus, flywheel, and article design record: [`docs/corpus-and-flywheel.md`](docs/corpus-and-flywheel.md), kept here so this repository does not depend on Notion
 - Related repositories: `shoal-ai-server`, `vault-codices-biases-as-constants`, and `mac-studio-local-ai-workbench`
 - Brand sites referenced by the README: `overkillhill.com`, `glee-fully.tools`, and `askjamie.bot`
 
