@@ -65,6 +65,48 @@ Better outputs are saved back, and the cycle continues
 
 The original design exported from Notion each month. The working notes can still start there, but the repository copy is what gets ingested.
 
+## Operating rules
+
+Recovered from the May 31, 2026 design session that started this project. They were drafted by an AI assistant as part of the original foundation and never merged. Treat them as proposed rules. Nothing here has been run.
+
+### What to capture
+
+| Capture | Skip |
+| --- | --- |
+| New frameworks or mental models | Single-question factual lookups |
+| Architecture decisions with the reasoning | Exploratory chats with no durable output |
+| Article drafts or significant prose | Debugging with no general pattern |
+| Reference content: tables, matrices, checklists | Anything already documented in the corpus |
+
+### When to re-ingest
+
+| Re-ingest now | Wait for the monthly run |
+| --- | --- |
+| A repository joins the corpus | Typo fixes and minor edits |
+| An article reaches `status: published` | Status-only changes |
+| A significant architecture decision is documented | Front matter changes with no content change |
+| A session produces synthesis worth keeping | |
+
+### Keeping the corpus clean
+
+1. **No duplicates.** Each synthesis lives in one repository's knowledge base.
+2. **Front matter is mandatory.** A file with no front matter stays out.
+3. **Archive, don't delete.** Outdated content gets `status: archived` and `rag_eligible: false`.
+4. **The walls hold.** The excluded categories above have no one-time exceptions.
+5. **Quality beats volume.** Fifty files of real synthesis beat five hundred files of chat logs.
+
+### Monthly job, designed but not built
+
+First Sunday of the month at 02:00 local time: pull each corpus repository, ingest eligible files, compare vector counts before and after, and log the date, repositories, file counts, and failures. A failure in one repository is logged and the run continues. On macOS the design calls for `launchd`.
+
+After any ingest, ask a question whose answer is in a known file and confirm the response cites it.
+
+### Open decision
+
+The original drafts disagreed on a file whose front matter omits `rag_eligible`. One treated it as excluded, the other defaulted to included. Excluded is the safer choice and fits a governance gate. It needs an owner decision before an ingest script is written.
+
+The ingest script named in the outline below, `okh-rag-ingest.py`, is not in this repository. Don't recreate it from its filename and present it as the original.
+
 ## Article outline
 
 Two-act structure. The how earns the why.
