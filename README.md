@@ -90,6 +90,10 @@ Use each file for its intended job. Keep the voice compact. Preserve the full so
 
 Copying a template creates files. Deployment, host permissions, model selection, and runtime validation are separate steps. Read the chosen persona's README and verify the target host before deployment.
 
+## Where this fits
+
+This repository covers voice and identity. [SHOAL](https://github.com/OKHP3/shoal-ai-server) holds the general pattern for shared local AI, and the [Mac Studio Local AI Workbench](https://github.com/OKHP3/mac-studio-local-ai-workbench) records the machine behind it. A new local AI idea that isn't about a persona starts in SHOAL.
+
 ## Inside the repository
 
 | Location | What you will find |
