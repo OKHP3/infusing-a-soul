@@ -6,7 +6,7 @@
 
 ## Context
 
-OpenClaw Phase 1 placed Glee-fully#4667 live on Discord in the OverKill Hill P3 server. Gateway running on GJS-LAPTOP (WSL2/Ubuntu, okhp3 user). Model: lmstudio/lfm2-24b-a2b-mlx via Mac Studio at 10.10.1.201:1234. All three workspace files were empty.
+OpenClaw Phase 1 placed Glee-fully#4667 live on Discord in the OverKill Hill P3 server. Gateway running on GJS-LAPTOP (WSL2/Ubuntu, okhp3 user). Model: lmstudio/lfm2-24b-a2b-mlx via Mac Studio at `<MAC_LAN_IP>:1234`. All three workspace files were empty.
 
 ## Source Material
 

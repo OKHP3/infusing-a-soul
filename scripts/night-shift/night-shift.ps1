@@ -43,16 +43,25 @@ function ns-run { Invoke-NSScript 'run-now.sh' }
 
 # Tailscale routing and laptop GPU (2026-09-26). See docs/asus-gateway-runbook.md, "Session Update (2026-09-26)".
 # ns-tailnet [MacTailnetIp] [LaptopCtx]  -> Mac primary over Tailscale, Granite fallback + utility on the laptop GPU
-function ns-tailnet([string]$Mac = '100.87.4.93', [int]$Ctx = 16384) { Invoke-NSScript 'tailnet-routing.sh' "$Mac $Ctx" }
+# The address comes from the OKH_MAC_TAILNET_IP user environment variable unless you pass one.
+function ns-tailnet([string]$Mac = $env:OKH_MAC_TAILNET_IP, [int]$Ctx = 16384) {
+  if (-not $Mac) { Write-Host 'Set OKH_MAC_TAILNET_IP to the Mac Studio Tailscale address, or run: ns-tailnet <address>' -ForegroundColor Yellow; return }
+  Invoke-NSScript 'tailnet-routing.sh' "$Mac $Ctx"
+}
 # ns-gpu -> read-only: GPU visible in WSL, Ollama settings, and whether the model runs 100% on GPU
 function ns-gpu { Invoke-NSScript 'gpu-check.sh' }
 # ns-gpu-tune [Ctx] -> raise the laptop context (root), then re-register the model with the matching window
 function ns-gpu-tune([int]$Ctx = 32768) {
+  if (-not $env:OKH_MAC_TAILNET_IP) { Write-Host 'Set OKH_MAC_TAILNET_IP to the Mac Studio Tailscale address first.' -ForegroundColor Yellow; return }
   Get-Content -Raw "$NS_Here\gpu-tune.sh" | wsl -d $NS_Distro -u root -- bash -c "tr -d '\r' > /tmp/gpu-tune.sh && bash /tmp/gpu-tune.sh $Ctx < /dev/null"
-  ns-tailnet '100.87.4.93' $Ctx
+  ns-tailnet $env:OKH_MAC_TAILNET_IP $Ctx
 }
 
 # ns-route [fix] -> find (and with 'fix', repoint) every file still using the Mac's LAN address
-function ns-route([string]$Mode = 'check') { Invoke-NSScript 'route-check.sh' $Mode }
+# Needs OKH_MAC_LAN_IP (old address) and OKH_MAC_TAILNET_IP (new address) as user environment variables.
+function ns-route([string]$Mode = 'check') {
+  if (-not $env:OKH_MAC_LAN_IP -or -not $env:OKH_MAC_TAILNET_IP) { Write-Host 'Set OKH_MAC_LAN_IP and OKH_MAC_TAILNET_IP first.' -ForegroundColor Yellow; return }
+  Invoke-NSScript 'route-check.sh' "$Mode $env:OKH_MAC_LAN_IP $env:OKH_MAC_TAILNET_IP"
+}
 
 Write-Host "Night Shift helpers loaded: ns-add, ns-queue, ns-run, ns-brief, ns-read, ns-setup, ns-diag, ns-fix, ns-status, ns-tailnet, ns-gpu, ns-gpu-tune, ns-route" -ForegroundColor Cyan

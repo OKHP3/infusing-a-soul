@@ -6,13 +6,13 @@ TODAY=$(date +%F)
 
 echo "== 1. Preflight"
 command -v openclaw >/dev/null || { echo "FAIL: openclaw CLI not on PATH"; exit 1; }
-WINROOT=""
+WINLOCAL=""
 for m in /mnt/c $(findmnt -rn -t drvfs,9p,virtiofs -o TARGET 2>/dev/null); do
-  [ -d "$m/Users/jamie" ] && { WINROOT="$m"; break; }
+  for d in "$m"/Users/*/OKH-Local; do [ -d "$d" ] && { WINLOCAL="$d"; break 2; }; done
 done
-if [ -n "$WINROOT" ]; then
-  WIN="$WINROOT/Users/jamie/OKH-Local/night-shift"
-  echo "ok: Windows drive found at $WINROOT; queue will live in C:\\Users\\jamie\\OKH-Local\\night-shift"
+if [ -n "$WINLOCAL" ]; then
+  WIN="$WINLOCAL/night-shift"
+  echo "ok: Windows drive found; queue will live in $WIN"
 else
   WIN="$WS/night-shift"
   echo "note: no Windows drive mounted in this distro; queue will live inside the workspace (use the PowerShell helpers)"

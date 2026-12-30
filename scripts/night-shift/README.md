@@ -15,9 +15,20 @@ All scripts run as the `openclaw` user inside the `OpenClawGateway` WSL distro. 
 | `run-now.sh` | Gateway distro | Triggers the night-shift job immediately |
 | `status.sh` | Gateway distro | Recent runs, gateway clock, newest results folders |
 | `brief.sh` | Gateway distro | Morning brief for a date or the newest results |
-| `tailnet-routing.sh` | Gateway distro | `ns-tailnet`: Mac primary over Tailscale (`100.87.4.93`), Granite fallback and utility on the laptop GPU, backup first, stops if the tailnet is unreachable |
+| `tailnet-routing.sh` | Gateway distro | `ns-tailnet`: Mac primary over Tailscale (`<MAC_TAILNET_IP>`), Granite fallback and utility on the laptop GPU, backup first, stops if the tailnet is unreachable |
 | `gpu-check.sh` | Gateway distro | `ns-gpu`: read-only GPU, Ollama settings, and `ollama ps` check |
 | `gpu-tune.sh` | Gateway distro (root) | `ns-gpu-tune`: raises the laptop context and keep-alive, then re-runs `ns-tailnet` with the matching window |
+
+## Addresses
+
+The scripts here and in `scripts/` read the Mac Studio's addresses from user environment variables, so they stay out of the files in this repository. Set them once on the laptop, then open a new PowerShell window:
+
+```powershell
+[Environment]::SetEnvironmentVariable('OKH_MAC_TAILNET_IP', '<MAC_TAILNET_IP>', 'User')
+[Environment]::SetEnvironmentVariable('OKH_MAC_LAN_IP', '<MAC_LAN_IP>', 'User')
+```
+
+A script that needs an address stops with a message when it is missing. You can also pass one directly, for example `ns-tailnet <MAC_TAILNET_IP>` or `-Mac <MAC_TAILNET_IP>`.
 
 ## Install
 

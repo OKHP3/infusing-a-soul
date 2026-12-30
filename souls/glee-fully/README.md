@@ -9,10 +9,12 @@ Warm, sassy, retro-fabulous AI persona inspired by Glee Hill. Chai-sipping, colo
 | Platform | OpenClaw Windows Companion on GJS-LAPTOP (managed WSL gateway) |
 | Channel | Discord (Glee-fully#4667, OverKill Hill P3 server) |
 | Primary Model | lmstudio/mistral-small-3.2-24b-instruct-2506-mlx via Mac Studio (since 2026-09-23; LFM2 retired after fabricating tool results) |
-| Persona Model | mistral-small3.1:24b via Ollama (100.87.4.93:11434 over Tailscale) |
+| Persona Model | mistral-small3.1:24b via Ollama (`<MAC_TAILNET_IP>:11434` over Tailscale) |
 | Fallback / Utility Model | ollama-local/granite4.1:3b on the laptop GPU |
-| Vector DB | Qdrant (100.87.4.93:6333 over Tailscale) |
-| Search | SearXNG (100.87.4.93:8888 over Tailscale) |
+| Vector DB | Qdrant (`<MAC_TAILNET_IP>:6333` over Tailscale) |
+| Search | SearXNG (`<MAC_TAILNET_IP>:8888` over Tailscale) |
+
+`workspace/AGENTS.md` uses the placeholders `<MAC_TAILNET_IP>` and `<MAC_HOST>`. Replace them with the real values in the deployed copy, never in this repository.
 
 ## Runtime State: 2026-08-02
 

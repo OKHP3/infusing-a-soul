@@ -5,7 +5,8 @@
   Output: .local/gateway-updates/offline-inventory-<stamp>.log
 #>
 [CmdletBinding()]
-param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw')
+param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = $env:OKH_MAC_TAILNET_IP)
+if (-not $Mac) { throw 'Pass -Mac, or set the OKH_MAC_TAILNET_IP user environment variable to the Mac Studio Tailscale address.' }
 $repo = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $repo ('.local\gateway-updates\offline-inventory-{0}.log' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 function W($t) { ($t | Out-String).TrimEnd() | Out-File -Append -Encoding utf8 $out }
@@ -86,9 +87,9 @@ sec "distro: laptop Ollama models (size, capabilities)"; ollama --version 2>&1 |
 for m in $(ollama list 2>/dev/null | awk 'NR>1{print $1}'); do printf '\n-- %s\n' "$m"; ollama show "$m" 2>&1 | grep -iA8 -E '^ *(Model|Capabilities)' | grep -iE 'architecture|parameters|context length|quantization|completion|tools|thinking|vision|embedding' | sed 's/^ */   /'; done
 sec "distro: what is loaded now"; ollama ps 2>&1
 sec "distro: reachability right now (online baseline)"
-for u in http://127.0.0.1:11434/api/version http://100.87.4.93:11434/api/version http://100.87.4.93:1234/v1/models http://100.87.4.93:8888/ http://100.87.4.93:6333/; do printf '%-45s ' "$u"; curl -s -m 6 -o /dev/null -w '%{http_code}\n' "$u" || echo fail; done
+for u in http://127.0.0.1:11434/api/version http://__MAC__:11434/api/version http://__MAC__:1234/v1/models http://__MAC__:8888/ http://__MAC__:6333/; do printf '%-45s ' "$u"; curl -s -m 6 -o /dev/null -w '%{http_code}\n' "$u" || echo fail; done
 sec "distro: other local engines"; command -v llama-server vllm lmstudio 2>/dev/null; ls ~/.lmstudio 2>/dev/null | head; ss -ltnp 2>/dev/null | awk 'NR==1||/:(11434|1234|18803|8080|5001) /'
 '@
 Sec 'Gateway distro'
-((($probe -replace "`r", '') + "`n#") | wsl.exe -d $Distro -u $User -- bash -l -s 2>&1) | Out-File -Append -Encoding utf8 $out
+((($probe.Replace('__MAC__', $Mac) -replace "`r", '') + "`n#") | wsl.exe -d $Distro -u $User -- bash -l -s 2>&1) | Out-File -Append -Encoding utf8 $out
 Write-Host "Inventory written to $out" -ForegroundColor Green

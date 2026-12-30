@@ -8,7 +8,8 @@
   working gateway.auth.token reference. Prints reference shapes only, never values. Backs up openclaw.json.
 #>
 [CmdletBinding()]
-param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = '100.87.4.93')
+param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = $env:OKH_MAC_TAILNET_IP)
+if (-not $Mac) { throw 'Pass -Mac, or set the OKH_MAC_TAILNET_IP user environment variable to the Mac Studio Tailscale address.' }
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'

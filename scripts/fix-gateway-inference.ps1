@@ -2,7 +2,7 @@
 .SYNOPSIS
   Restores inference for the GJS-LAPTOP OpenClaw gateway (2026-11-30).
   Cause: on 2026-11-06 the Mac Studio's LM Studio went loopback-only with token auth, so the laptop's
-  primary (lmstudio @ 100.87.4.93:1234) has been unreachable since. Fix: route the laptop to the Mac's
+  primary (lmstudio @ <MAC_TAILNET_IP>:1234) has been unreachable since. Fix: route the laptop to the Mac's
   Ollama, which Tailscale Serve publishes tailnet-only on :11434, and repair the laptop Ollama fallback.
 
 .DESCRIPTION
@@ -14,9 +14,10 @@
   -ProbeOnly stops after step 1. Transcript: .local/gateway-updates/inference-fix-<stamp>.log
 #>
 [CmdletBinding()]
-param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = '100.87.4.93',
+param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = $env:OKH_MAC_TAILNET_IP,
       [string]$PrimaryModel = 'gpt-oss:20b', [string]$AltModel = 'mistral-small3.1:24b', [switch]$ProbeOnly)
 $ErrorActionPreference = 'Stop'
+if (-not $Mac) { throw 'Pass -Mac, or set the OKH_MAC_TAILNET_IP user environment variable to the Mac Studio Tailscale address.' }
 $repo = Split-Path -Parent $PSScriptRoot
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 Start-Transcript -Path (Join-Path $repo ".local\gateway-updates\inference-fix-$stamp.log") | Out-Null

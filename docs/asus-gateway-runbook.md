@@ -1,16 +1,18 @@
 # ASUS Glee-fully Gateway Runbook
 
+> Addresses, host names and the network name appear as placeholders such as `<MAC_TAILNET_IP>` and `<MAC_LAN_IP>`. Keep the real values in your own private copy. The scripts read them from the `OKH_MAC_TAILNET_IP` and `OKH_MAC_LAN_IP` user environment variables; see [`scripts/night-shift/README.md`](../scripts/night-shift/README.md#addresses).
+
 Last verified: 2026-09-26
 
 This runbook records the verified operating path for Glee-fully on GJS-LAPTOP, the ASUS Windows system. It is an operational companion to the persona source files. It does not contain credentials or replace the external OpenClaw configuration.
 
 ## Inference outage and reroute (2026-11-30)
 
-**Symptom.** "OpenClaw requires working inference: Nothing is listening at http://100.87.4.93:1234." The gateway, Companion, GitHub and secrets all looked healthy, but no model answered.
+**Symptom.** "OpenClaw requires working inference: Nothing is listening at http://<MAC_TAILNET_IP>:1234." The gateway, Companion, GitHub and secrets all looked healthy, but no model answered.
 
-**Root cause.** On 2026-11-06 the Mac Studio's LM Studio was hardened: Serve on Local Network turned **off** (loopback only) and Require Authentication turned **on**, with tokens only for the Mac's own OpenClaw and Open WebUI (see `mac-studio-local-ai-workbench/docs/22-lm-studio-tuning-and-remote-access-2026-09.md`). The laptop's primary model (`lmstudio/mistral-small-3.2-24b-instruct-2506-mlx` at `100.87.4.93:1234`) was never repointed and has been unreachable since. The "fetch failed" lines on 2026-11-25 were this.
+**Root cause.** On 2026-11-06 the Mac Studio's LM Studio was hardened: Serve on Local Network turned **off** (loopback only) and Require Authentication turned **on**, with tokens only for the Mac's own OpenClaw and Open WebUI (see `mac-studio-local-ai-workbench/docs/22-lm-studio-tuning-and-remote-access-2026-09.md`). The laptop's primary model (`lmstudio/mistral-small-3.2-24b-instruct-2506-mlx` at `<MAC_TAILNET_IP>:1234`) was never repointed and has been unreachable since. The "fetch failed" lines on 2026-11-25 were this.
 
-**Fix.** `scripts/fix-gateway-inference.ps1` (probe, then apply; `-ProbeOnly` is read-only) adds provider `ollama-mac` (`http://100.87.4.93:11434/v1`, the Mac's Ollama, which Tailscale Serve publishes tailnet-only) and sets the default primary to **`ollama-mac/gpt-oss:20b`**, the Mac's tested tool-calling agent model that Larry also uses, so the Mac holds one 20B-class model. Fallback and utility stay `ollama-local/granite4.1:3b` on the laptop GPU, and `ollama-mac/mistral-small3.1:24b` is allowed as an alternative. Then `scripts/fix-ollama-mac-credential.ps1` gives `ollama-mac` its own store-backed placeholder key, `OLLAMA_MAC_API_KEY`, limited to the Mac's address. The clone had copied `ollama-local`'s 12-character marker key, which doesn't resolve for another provider ("The configured credential could not be resolved"). The secrets audit is still clean.
+**Fix.** `scripts/fix-gateway-inference.ps1` (probe, then apply; `-ProbeOnly` is read-only) adds provider `ollama-mac` (`http://<MAC_TAILNET_IP>:11434/v1`, the Mac's Ollama, which Tailscale Serve publishes tailnet-only) and sets the default primary to **`ollama-mac/gpt-oss:20b`**, the Mac's tested tool-calling agent model that Larry also uses, so the Mac holds one 20B-class model. Fallback and utility stay `ollama-local/granite4.1:3b` on the laptop GPU, and `ollama-mac/mistral-small3.1:24b` is allowed as an alternative. Then `scripts/fix-ollama-mac-credential.ps1` gives `ollama-mac` its own store-backed placeholder key, `OLLAMA_MAC_API_KEY`, limited to the Mac's address. The clone had copied `ollama-local`'s 12-character marker key, which doesn't resolve for another provider ("The configured credential could not be resolved"). The secrets audit is still clean.
 
 **Verified.** A fresh Companion session answered "pong, ollama-mac/gpt-oss:20b" with no fallback (about a minute, cold load). Probe pitfall: `gpt-oss` is a reasoning model, so a tiny `num_predict` returns an empty `response` while it is still "thinking". Allow 300 or more tokens and treat `thinking` as a valid output.
 
@@ -119,7 +121,7 @@ Status before the follow-ups (kept for history):
 
 `gh` 2.105.0 was installed into the distro on 2026-11-25 with `scripts/install-gateway-gh.ps1`. The first run failed with "Unable to locate package gh" because a quiet `apt-get update` hid the cause. The script now prints apt output, shows `apt-cache policy gh`, and falls back to the official `.deb`.
 
-The same log shows the `lmstudio` provider at `100.87.4.93:1234` failing with `fetch failed`. While the Mac Studio's LM Studio is down, chat (and the built-in "Ask OpenClaw" diagnosis) falls back to the laptop model or stalls.
+The same log shows the `lmstudio` provider at `<MAC_TAILNET_IP>:1234` failing with `fetch failed`. While the Mac Studio's LM Studio is down, chat (and the built-in "Ask OpenClaw" diagnosis) falls back to the laptop model or stalls.
 
 ### GitHub connections need `gh` inside the distro (2026-11-25)
 
@@ -147,14 +149,14 @@ This supersedes the sections below wherever they conflict.
 
 | # | Finding | Evidence | Status |
 |---|---|---|---|
-| 1 | Tailscale is healthy end to end. Mac Studio `overkill-hills-mac-studio` = `100.87.4.93`, GJS-LAPTOP = `100.66.228.62`. MagicDNS resolves the short name. | Live HTTP 200 from GJS-LAPTOP to `100.87.4.93` on 1234, 11434, 3000, 6333, 8888 | Working |
-| 2 | Tailscale was never the Companion's problem. The Companion talks to its own gateway on loopback (`127.0.0.1:18789`); only the gateway's *model provider* URLs reach the Mac, and those still pointed at the LAN address `10.10.1.201`, which works at home only. | Companion Config editor | Fixed by `ns-tailnet`, verified 2026-09-26 |
+| 1 | Tailscale is healthy end to end. Mac Studio `<MAC_HOST>` = `<MAC_TAILNET_IP>`, GJS-LAPTOP = `<LAPTOP_TAILNET_IP>`. MagicDNS resolves the short name. | Live HTTP 200 from GJS-LAPTOP to `<MAC_TAILNET_IP>` on 1234, 11434, 3000, 6333, 8888 | Working |
+| 2 | Tailscale was never the Companion's problem. The Companion talks to its own gateway on loopback (`127.0.0.1:18789`); only the gateway's *model provider* URLs reach the Mac, and those still pointed at the LAN address `<MAC_LAN_IP>`, which works at home only. | Companion Config editor | Fixed by `ns-tailnet`, verified 2026-09-26 |
 | 3 | The Companion Config editor shows a **stale snapshot**, not the live file. It displayed the pre-2026-09-23-evening state (LFM2 primary, Ministral utility, no fallback). The CLI showed the live config was already correct: Mistral primary, Granite fallback and utility. This stale snapshot is also why every editor save fails. | `openclaw config get agents.defaults` via `ns-tailnet`, 2026-09-26 | Rule: trust the CLI, never the editor |
-| 4 | LM Studio renamed the LFM2 key to `liquid/lfm2-24b-a2b`; the stale `lfm2-24b-a2b-mlx` entry was still registered. Mistral Small 3.2 kept its key. | `GET 100.87.4.93:1234/v1/models` | LFM2 removed from the provider (it also fabricates tool results) |
+| 4 | LM Studio renamed the LFM2 key to `liquid/lfm2-24b-a2b`; the stale `lfm2-24b-a2b-mlx` entry was still registered. Mistral Small 3.2 kept its key. | `GET <MAC_TAILNET_IP>:1234/v1/models` | LFM2 removed from the provider (it also fabricates tool results) |
 | 5 | The Companion Config editor cannot save: every save returns "config changed since last load; re-run config.get and retry", even after Refresh or a page reload (see row 3). Use the CLI helpers. | Five attempts, 2026-09-26 | Open (Companion bug) |
 | 6 | Companion "Local AI" (native llama-server on `127.0.0.1:18803`) is unavailable because the NVIDIA driver does not provide CUDA 13. A CUDA Toolkit is not needed, only a newer driver. | Local AI > See why | Needs an NVIDIA driver update (R580 branch or newer) |
 | 7 | Asked through Companion chat to report `config.get`, Mistral Small 3.2 returned an invented config (a `llama2-uncensored` provider, a made-up hash) with no tool card. Never accept config state from model prose. | Companion chat | Rule |
-| 8 | The Mac's own gateway (Larry) is loopback on 18789 **by design**: it is published over Tailscale Serve at `https://<host>.<tailnet>.ts.net` (`gateway.tailscale.mode=serve`, `gateway.bind=loopback`), which is how the iPhone and iPad pair with Full access. A plain HTTP check of `100.87.4.93:18789` failing is expected. | `mac-studio-local-ai-workbench/docs/19-reference-stack-2026-09.md`, "Mobile pairing" | Working as designed |
+| 8 | The Mac's own gateway (Larry) is loopback on 18789 **by design**: it is published over Tailscale Serve at `https://<host>.<tailnet>.ts.net` (`gateway.tailscale.mode=serve`, `gateway.bind=loopback`), which is how the iPhone and iPad pair with Full access. A plain HTTP check of `<MAC_TAILNET_IP>:18789` failing is expected. | `mac-studio-local-ai-workbench/docs/19-reference-stack-2026-09.md`, "Mobile pairing" | Working as designed |
 | 9 | Larry's "LLM request failed (model not found, HTTP 404)" on `gpt-oss:20b` has the exact shape of Ollama's not-found error, and Ollama only accepts the exact tag `gpt-oss:20b` (`ollama/…`, `gpt-oss`, `gpt-oss:latest` all 404). On 2026-09-27 the Mac's Ollama lists `gpt-oss:20b` and `/api/show` succeeds, so the tag was missing at the time of the error, not now. Most likely cause: Ollama started before the `OKH-Local` volume mounted (empty model directory), the race `ollama-env.sh` exists to prevent. Unconfirmed. | Live checks from GJS-LAPTOP over Tailscale | Retest Larry; confirm with the Mac-side log check |
 | 10 | Two gateways, one 36 GB Mac: the laptop agent's primary (Mistral Small 3.2 24B, LM Studio) and Larry's primary (`gpt-oss:20b`, Ollama) together sit at the Mac's roughly 28 GB GPU ceiling. The Mac's own memory-budget rule says not to run two 20B-class models at once. Whichever loads second can be refused. | `mac-studio-local-ai-workbench/docs/22-lm-studio-tuning-and-remote-access-2026-09.md` | Decision needed: converge both agents on one Mac model |
 
@@ -162,7 +164,7 @@ This supersedes the sections below wherever they conflict.
 
 | Item | Before | After |
 |---|---|---|
-| `models.providers.lmstudio.baseUrl` | `http://10.10.1.201:1234/v1` (LAN only) | `http://100.87.4.93:1234/v1` (Tailscale) |
+| `models.providers.lmstudio.baseUrl` | `http://<MAC_LAN_IP>:1234/v1` (LAN only) | `http://<MAC_TAILNET_IP>:1234/v1` (Tailscale) |
 | `lmstudio` models | LFM2 (dead key), Mistral, Nomic | Mistral, Nomic |
 | `memory.search.remote.baseUrl` | LAN address | Tailscale address (needs a gateway restart to apply) |
 | Primary / fallback / utility | Mistral / Granite / Granite (already correct) | unchanged |
@@ -188,7 +190,7 @@ ns-gpu-tune    # optional: 32K context on the laptop, 30 min keep-alive; re-regi
 
 | Role | Model | Host | Path |
 |---|---|---|---|
-| Primary | Mistral Small 3.2 24B | Mac Studio | `http://100.87.4.93:1234/v1` (Tailscale; works at home and away) |
+| Primary | Mistral Small 3.2 24B | Mac Studio | `http://<MAC_TAILNET_IP>:1234/v1` (Tailscale; works at home and away) |
 | Fallback | Granite 4.1 3B | Laptop RTX 3050 | `http://127.0.0.1:11434/v1` inside the gateway distro |
 | Utility (titles, progress notes) | Granite 4.1 3B | Laptop RTX 3050 | same |
 | Embeddings | nomic-embed-text v1.5 | Mac Studio | Tailscale address, only if `memory.search.remote.baseUrl` exists |
@@ -263,12 +265,12 @@ Current `openclaw.json` evidence on 2026-09-23 showed only `gateway`, `plugins`,
 
 | Key | Value |
 | --- | --- |
-| `models.providers.lmstudio` | `baseUrl http://10.10.1.201:1234/v1`, `api openai-completions`, placeholder apiKey `lmstudio`, models `lfm2-24b-a2b-mlx` (128K), `mistral-small-3.2-24b-instruct-2506-mlx` (131K), `text-embedding-nomic-embed-text-v1.5` |
+| `models.providers.lmstudio` | `baseUrl http://<MAC_LAN_IP>:1234/v1`, `api openai-completions`, placeholder apiKey `lmstudio`, models `lfm2-24b-a2b-mlx` (128K), `mistral-small-3.2-24b-instruct-2506-mlx` (131K), `text-embedding-nomic-embed-text-v1.5` |
 | `agents.defaults.model` | `lmstudio/lfm2-24b-a2b-mlx` |
-| `memory.search` | enabled, provider `lmstudio`, model `text-embedding-nomic-embed-text-v1.5`, remote baseUrl `http://10.10.1.201:1234/v1`, fallback `none` (local-only, never silently falls back to OpenAI) |
+| `memory.search` | enabled, provider `lmstudio`, model `text-embedding-nomic-embed-text-v1.5`, remote baseUrl `http://<MAC_LAN_IP>:1234/v1`, fallback `none` (local-only, never silently falls back to OpenAI) |
 | `tools.exec.mode` | `ask` (commands outside the safe list need owner approval) |
 
-LM Studio at `10.10.1.201:1234` was reachable from GJS-LAPTOP. Companion chat returned replies from the Mac Studio. Model provider blocker 1 below is resolved.
+LM Studio at `<MAC_LAN_IP>:1234` was reachable from GJS-LAPTOP. Companion chat returned replies from the Mac Studio. Model provider blocker 1 below is resolved.
 
 ### Findings that need a decision
 
@@ -285,7 +287,7 @@ LM Studio at `10.10.1.201:1234` was reachable from GJS-LAPTOP. Companion chat re
 Deterministic deploy from a Windows PowerShell prompt, with the expected SHA-256 prefixes TOOLS `c5e03b8b05426b49` (Tailscale endpoints, 2026-09-27), SOUL `71992e07c6115596`, AGENTS `5af5d3a1bfe8ac27`:
 
 ```powershell
-wsl -d OpenClawGateway -u openclaw -- bash -lc "cd ~/.openclaw/workspace && git -c user.name=okhp3 -c user.email=okhp3@localhost commit -qam 'snapshot before glee-fully soul' ; cp /mnt/c/Users/jamie/OKH-Local/04_GitHub_Mirrors/infusing-a-soul/souls/glee-fully/workspace/{SOUL,AGENTS}.md . && sha256sum SOUL.md AGENTS.md"
+wsl -d OpenClawGateway -u openclaw -- bash -lc "cd ~/.openclaw/workspace && git -c user.name=okhp3 -c user.email=okhp3@localhost commit -qam 'snapshot before glee-fully soul' ; cp /mnt/c/Users/<you>/OKH-Local/04_GitHub_Mirrors/infusing-a-soul/souls/glee-fully/workspace/{SOUL,AGENTS}.md . && sed -i 's/<MAC_TAILNET_IP>/$env:OKH_MAC_TAILNET_IP/g' AGENTS.md && sha256sum SOUL.md AGENTS.md"
 ```
 
 ### Still open, owner action required
@@ -312,7 +314,7 @@ This update was produced during a 2026-09-12 session that began as a WSL trouble
 ## Current blockers
 
 1. **Model provider is unconfigured — a clean slate, not a broken reference.** The overnight `add-model-provider` chat attempt errored, and the model tag `gpt-5.6-sol` shown in the Companion chat panel looked like an existing-but-broken provider reference. It wasn't. `openclaw config get agents` on 2026-09-12 (from a real shell, after `openclaw doctor` confirmed lingering was already enabled from the prior run, proving it's the same persistent environment) shows `agents.defaults` has no `model` key at all and `agents.entries.main` is an empty object. `openclaw config get models` confirms no provider is registered anywhere. This is a clean, unconfigured slate, not a broken existing reference to fix. `gpt-5.6-sol` was most likely a placeholder/fallback label the UI shows when nothing real is wired up.
-2. **Mac Studio LAN reachability — likely improved on the Mac side, not yet re-verified from GJS-LAPTOP.** From the gateway's own WSL shell (`curl -v http://10.10.1.201:1234/v1/models`), LM Studio's port 1234 came back **"Connection refused,"** not a timeout, from source `172.31.63.71` (the WSL instance's own NAT address). Refused, rather than timed out, meant the packet reached the Mac Studio's network stack fine and nothing was listening on port 1234 — a Mac-side service state, not a WSL-networking or LAN-routing problem. Jamie opened a separate Claude session directly on the Mac Studio (`cse_01KXJjW1ADrndwxjPpBRgWo1`) to investigate that side, and per "Mac Studio Recovery — Completed 2026-09-12" below, LM Studio's "Serve on Local Network" toggle was found off and has since been enabled, with reachability confirmed by a live curl from off-host. **This has not yet been re-confirmed from GJS-LAPTOP itself** — re-run `curl -v http://10.10.1.201:1234/v1/models` from the WSL shell before treating it as resolved and before attempting the `add-model-provider` config. Ollama (11434) and the Mac's own OpenClaw Gateway (18789) remain confirmed unreachable per that same section and still need Jamie's hands-on fix on the Mac; Qdrant (6333) and SearXNG (8888) are confirmed fixed on the Mac side but likewise unverified from GJS-LAPTOP specifically.
+2. **Mac Studio LAN reachability — likely improved on the Mac side, not yet re-verified from GJS-LAPTOP.** From the gateway's own WSL shell (`curl -v http://<MAC_LAN_IP>:1234/v1/models`), LM Studio's port 1234 came back **"Connection refused,"** not a timeout, from source `<WSL_IP>` (the WSL instance's own NAT address). Refused, rather than timed out, meant the packet reached the Mac Studio's network stack fine and nothing was listening on port 1234 — a Mac-side service state, not a WSL-networking or LAN-routing problem. Jamie opened a separate Claude session directly on the Mac Studio (`cse_01KXJjW1ADrndwxjPpBRgWo1`) to investigate that side, and per "Mac Studio Recovery — Completed 2026-09-12" below, LM Studio's "Serve on Local Network" toggle was found off and has since been enabled, with reachability confirmed by a live curl from off-host. **This has not yet been re-confirmed from GJS-LAPTOP itself** — re-run `curl -v http://<MAC_LAN_IP>:1234/v1/models` from the WSL shell before treating it as resolved and before attempting the `add-model-provider` config. Ollama (11434) and the Mac's own OpenClaw Gateway (18789) remain confirmed unreachable per that same section and still need Jamie's hands-on fix on the Mac; Qdrant (6333) and SearXNG (8888) are confirmed fixed on the Mac side but likewise unverified from GJS-LAPTOP specifically.
 3. OpenClaw's security audit item from 2026-08-02 (browser/web tools enabled without a sandbox on a model that could serve untrusted input) has not been re-evaluated against the new native install. Treat it as still open until reviewed.
 
 ## Configuring a model provider on GJS-LAPTOP — step-by-step playbook
@@ -322,7 +324,7 @@ This is the concrete next step for blocker 1 above. Run all of this from a real 
 **1. Re-verify Mac Studio reachability from GJS-LAPTOP itself, not just from the Mac's own network path:**
 
 ```zsh
-curl -v http://10.10.1.201:1234/v1/models
+curl -v http://<MAC_LAN_IP>:1234/v1/models
 ```
 
 Blocker 2 above left this unconfirmed from GJS-LAPTOP specifically. LM Studio's LAN exposure was fixed and verified from a separate network path on 2026-09-12/13 — this step just closes the loop from the actual client machine before spending time on model config. Expect an HTTP 200 with a JSON model list. A "Connection refused" here means something changed back on the Mac side; a timeout means a routing/firewall problem between the two machines that's new information, not yet documented anywhere.
@@ -342,7 +344,7 @@ The exact config key paths for registering a provider are **not yet confirmed** 
 
 ```zsh
 openclaw config set models.providers.lmstudio.type openai
-openclaw config set models.providers.lmstudio.baseUrl http://10.10.1.201:1234/v1
+openclaw config set models.providers.lmstudio.baseUrl http://<MAC_LAN_IP>:1234/v1
 openclaw config set models.providers.lmstudio.apiKey lmstudio
 ```
 
@@ -386,7 +388,7 @@ Jamie ran `openclaw doctor` from a real terminal after waking up (Claude cannot 
 
 Doctor completed cleanly after these. Its own recommendation to also run `openclaw security audit --deep` has not been done yet.
 
-**Next step to actually unblock the model provider:** with LM Studio reachability re-confirmed from GJS-LAPTOP (see "Current blockers" item 2), register it as a model provider from a live shell (`openclaw@GJs-Laptop:~$`) via `openclaw config set models ...` pointed at `http://10.10.1.201:1234/v1` with `apiKey: "lmstudio"` (LM Studio's own non-secret placeholder), rather than continuing to fight the Companion GUI's chat-based `add-model-provider` path.
+**Next step to actually unblock the model provider:** with LM Studio reachability re-confirmed from GJS-LAPTOP (see "Current blockers" item 2), register it as a model provider from a live shell (`openclaw@GJs-Laptop:~$`) via `openclaw config set models ...` pointed at `http://<MAC_LAN_IP>:1234/v1` with `apiKey: "lmstudio"` (LM Studio's own non-secret placeholder), rather than continuing to fight the Companion GUI's chat-based `add-model-provider` path.
 
 **Operational note:** clicking "Run gateway doctor" from the Companion Diagnostics page more than once opens a new interactive terminal each time, and each one independently blocks on the same Yes/No prompts. Multiple stuck PowerShell windows asking the identical question is expected if doctor was launched more than once; answer one, then close the rest rather than answering each separately.
 
@@ -416,16 +418,16 @@ The Mac Studio side of this runbook used to list four required services to verif
 
 An authorized operator (Claude, working directly on the Mac Studio via screen control, with Jamie's approval to execute needed changes) ran the recovery pass this section asks for. Verified end to end with live HTTP checks made from a separate network path to the Mac Studio's LAN address, not just from the Mac itself.
 
-**Mac Studio's current LAN address: `10.10.1.201`** (Wi-Fi network `HillHouse`, subnet `255.255.255.0`, router `10.10.1.254`). This is almost certainly what had drifted and broken Glee-fully's old `mac-studio.local` / cached-IP assumptions — confirm `mac-studio.local` still resolves correctly from GJS-LAPTOP, and if not, use the raw IP above until mDNS is confirmed reliable on the HillHouse network.
+**Mac Studio's current LAN address: `<MAC_LAN_IP>`** (Wi-Fi network `<WIFI_NAME>`, subnet `255.255.255.0`, router `<ROUTER_IP>`). This is almost certainly what had drifted and broken Glee-fully's old `mac-studio.local` / cached-IP assumptions — confirm `mac-studio.local` still resolves correctly from GJS-LAPTOP, and if not, use the raw IP above until mDNS is confirmed reliable on the home network.
 
 | Service | Port | Result before | Fix applied | Result after (verified by live curl from off-host) |
 | --- | ---: | --- | --- | --- |
-| LM Studio | 1234 | Bound to `127.0.0.1` only ("Serve on Local Network" was OFF) | Enabled Serve on Local Network in LM Studio's server settings | Reachable at `http://10.10.1.201:1234` — HTTP 200 |
-| Open WebUI | 3000 | Docker port binding was `127.0.0.1:3000->8080` (explicit loopback-only bind) | Recreated the `open-webui` container from the same image (`ghcr.io/open-webui/open-webui:v0.11.0`) and the same named volume (`open-webui:/app/backend/data`, so all data/users/chats persisted), this time with an all-interfaces port publish | Reachable at `http://10.10.1.201:3000` — HTTP 200 |
-| Ollama | 11434 | Bound to `127.0.0.1` only | **Fixed by Jamie, 2026-09-13**, via `launchctl setenv OLLAMA_HOST "0.0.0.0"` + `brew services restart ollama` run directly in Terminal. See "Ollama LAN exposure" below for a follow-up item this surfaced. | Reachable at `http://10.10.1.201:11434` — HTTP 200 |
-| Qdrant | 6333 (+6334 gRPC) | Docker port binding was `127.0.0.1` only on both ports. **Also found and fixed a stale bind mount**: the running container's storage bind pointed at `/Volumes/DKH-Local/07_Local_LLMs/qdrant`, a path that no longer exists on this Mac (the drive is now named `OKH-Local`). The container had been running since before the rename and never lost its open file handle, so this was invisible until a restart was attempted. | Recreated the container against the correct current path `/Volumes/OKH-Local/07_Local_LLMs/qdrant` (same data — collections and raft state — confirmed intact), with all-interfaces port publish on 6333 and 6334 | Reachable at `http://10.10.1.201:6333` — HTTP 200 |
-| SearXNG | 8888 | Docker port binding was `127.0.0.1:8888->8080` | Recreated the `searxng` container from the same image with the same two host bind mounts (`/Users/okh/searxng/config`, `/Users/okh/searxng/data`), all-interfaces port publish | Reachable at `http://10.10.1.201:8888` — HTTP 200 |
-| OpenClaw Gateway | 18789 | Not checked in the 2026-08-02 or earlier 2026-09-12 passes | Investigated but **not fixed — needs Jamie**. See "OpenClaw Gateway LAN exposure" below. | Still unreachable — HTTP connect failure from off-host, despite the Control UI's own "Gateway Host" card cosmetically showing `10.10.1.201:18789` (that field is just the host's self-reported LAN address for display, not proof the gateway is listening on it) |
+| LM Studio | 1234 | Bound to `127.0.0.1` only ("Serve on Local Network" was OFF) | Enabled Serve on Local Network in LM Studio's server settings | Reachable at `http://<MAC_LAN_IP>:1234` — HTTP 200 |
+| Open WebUI | 3000 | Docker port binding was `127.0.0.1:3000->8080` (explicit loopback-only bind) | Recreated the `open-webui` container from the same image (`ghcr.io/open-webui/open-webui:v0.11.0`) and the same named volume (`open-webui:/app/backend/data`, so all data/users/chats persisted), this time with an all-interfaces port publish | Reachable at `http://<MAC_LAN_IP>:3000` — HTTP 200 |
+| Ollama | 11434 | Bound to `127.0.0.1` only | **Fixed by Jamie, 2026-09-13**, via `launchctl setenv OLLAMA_HOST "0.0.0.0"` + `brew services restart ollama` run directly in Terminal. See "Ollama LAN exposure" below for a follow-up item this surfaced. | Reachable at `http://<MAC_LAN_IP>:11434` — HTTP 200 |
+| Qdrant | 6333 (+6334 gRPC) | Docker port binding was `127.0.0.1` only on both ports. **Also found and fixed a stale bind mount**: the running container's storage bind pointed at `/Volumes/DKH-Local/07_Local_LLMs/qdrant`, a path that no longer exists on this Mac (the drive is now named `OKH-Local`). The container had been running since before the rename and never lost its open file handle, so this was invisible until a restart was attempted. | Recreated the container against the correct current path `/Volumes/OKH-Local/07_Local_LLMs/qdrant` (same data — collections and raft state — confirmed intact), with all-interfaces port publish on 6333 and 6334 | Reachable at `http://<MAC_LAN_IP>:6333` — HTTP 200 |
+| SearXNG | 8888 | Docker port binding was `127.0.0.1:8888->8080` | Recreated the `searxng` container from the same image with the same two host bind mounts (`~/searxng/config`, `~/searxng/data`), all-interfaces port publish | Reachable at `http://<MAC_LAN_IP>:8888` — HTTP 200 |
+| OpenClaw Gateway | 18789 | Not checked in the 2026-08-02 or earlier 2026-09-12 passes | Investigated but **not fixed — needs Jamie**. See "OpenClaw Gateway LAN exposure" below. | Still unreachable — HTTP connect failure from off-host, despite the Control UI's own "Gateway Host" card cosmetically showing `<MAC_LAN_IP>:18789` (that field is just the host's self-reported LAN address for display, not proof the gateway is listening on it) |
 
 ### Ollama LAN exposure — fixed 2026-09-13
 
@@ -436,15 +438,15 @@ launchctl setenv OLLAMA_HOST "0.0.0.0"
 brew services restart ollama
 ```
 
-Then re-verify with `curl http://10.10.1.201:11434/api/tags` from another machine on HillHouse. If `launchctl setenv` doesn't survive a reboot in practice, the more durable fix is adding `Environment="OLLAMA_HOST=0.0.0.0"` to the Homebrew-managed launchd plist for the ollama service (`brew services info ollama --json` will show its plist path) and restarting the service.
+Then re-verify with `curl http://<MAC_LAN_IP>:11434/api/tags` from another machine on the home network. If `launchctl setenv` doesn't survive a reboot in practice, the more durable fix is adding `Environment="OLLAMA_HOST=0.0.0.0"` to the Homebrew-managed launchd plist for the ollama service (`brew services info ollama --json` will show its plist path) and restarting the service.
 
-**Update 2026-09-13:** Jamie ran the two commands above directly in Terminal on the Mac Studio. Both succeeded (`Successfully stopped ollama` / `Successfully started ollama`), and a live off-host curl confirms `http://10.10.1.201:11434/api/tags` now returns HTTP 200 — Ollama is reachable on the LAN.
+**Update 2026-09-13:** Jamie ran the two commands above directly in Terminal on the Mac Studio. Both succeeded (`Successfully stopped ollama` / `Successfully started ollama`), and a live off-host curl confirms `http://<MAC_LAN_IP>:11434/api/tags` now returns HTTP 200 — Ollama is reachable on the LAN.
 
-**Follow-up — resolved 2026-09-13:** confirmed exactly as suspected. `launchctl getenv OLLAMA_MODELS` came back empty right after the `OLLAMA_HOST` fix, and `ollama list` showed zero models — the `brew services` launchd daemon wasn't inheriting `OLLAMA_MODELS` the way a Terminal session does. Fix: `launchctl setenv OLLAMA_MODELS "/Volumes/OKH-Local/07_Local_LLMs/ollama/models"` followed by another `brew services restart ollama`. `ollama list` now shows all 10 models (ministral-3:8b, command-r7b, llama3.2:3b, nomic-embed-text, llama3.1:8b, mistral-small3.1:24b, codestral:22b, gemma3:27b, gemma3:12b, phi4:14b), and a live off-host curl to `http://10.10.1.201:11434/api/tags` confirms the full model list is visible on the LAN, not just locally. Ollama is fully resolved — reachable and populated.
+**Follow-up — resolved 2026-09-13:** confirmed exactly as suspected. `launchctl getenv OLLAMA_MODELS` came back empty right after the `OLLAMA_HOST` fix, and `ollama list` showed zero models — the `brew services` launchd daemon wasn't inheriting `OLLAMA_MODELS` the way a Terminal session does. Fix: `launchctl setenv OLLAMA_MODELS "/Volumes/OKH-Local/07_Local_LLMs/ollama/models"` followed by another `brew services restart ollama`. `ollama list` now shows all 10 models (ministral-3:8b, command-r7b, llama3.2:3b, nomic-embed-text, llama3.1:8b, mistral-small3.1:24b, codestral:22b, gemma3:27b, gemma3:12b, phi4:14b), and a live off-host curl to `http://<MAC_LAN_IP>:11434/api/tags` confirms the full model list is visible on the LAN, not just locally. Ollama is fully resolved — reachable and populated.
 
 ### OpenClaw Gateway LAN exposure — needs Jamie
 
-This is the important one for the SHOAL ("local AI server for Windows/iPhone/iPad") goal: the Mac Studio's own OpenClaw Gateway is listening on `127.0.0.1:18789` only, confirmed by a failed connection from off-host while every other service above succeeded. OpenClaw Control's own Gateway settings page (Connections → Gateway) only exposes the *client-side* connect target (`ws://127.0.0.1:18789`, i.e. where this Control UI itself connects to, since it runs on the same Mac) — it has no visible toggle for the gateway's own listen/bind address. That setting most likely lives in the gateway's own config (`openclaw.json` or equivalent, referenced elsewhere in this repo's security-decisions list) as something like a `gateway.host` / `gateway.bindHost` key, or an environment variable read at gateway startup. This needs Jamie (or a session with real terminal access to the Mac Studio) to locate that key, set it to `0.0.0.0`, and restart the gateway — then re-verify with a WebSocket/HTTP check against `10.10.1.201:18789` from another device on HillHouse.
+This is the important one for the SHOAL ("local AI server for Windows/iPhone/iPad") goal: the Mac Studio's own OpenClaw Gateway is listening on `127.0.0.1:18789` only, confirmed by a failed connection from off-host while every other service above succeeded. OpenClaw Control's own Gateway settings page (Connections → Gateway) only exposes the *client-side* connect target (`ws://127.0.0.1:18789`, i.e. where this Control UI itself connects to, since it runs on the same Mac) — it has no visible toggle for the gateway's own listen/bind address. That setting most likely lives in the gateway's own config (`openclaw.json` or equivalent, referenced elsewhere in this repo's security-decisions list) as something like a `gateway.host` / `gateway.bindHost` key, or an environment variable read at gateway startup. This needs Jamie (or a session with real terminal access to the Mac Studio) to locate that key, set it to `0.0.0.0`, and restart the gateway — then re-verify with a WebSocket/HTTP check against `<MAC_LAN_IP>:18789` from another device on the home network.
 
 #### Locate-and-fix playbook (run in a real Terminal on the Mac Studio)
 
@@ -498,7 +500,7 @@ This tells you whether the gateway is a child process of the OpenClaw Control ap
 **6. Verify from off the Mac:**
 
 ```zsh
-curl -v --max-time 5 http://10.10.1.201:18789
+curl -v --max-time 5 http://<MAC_LAN_IP>:18789
 ```
 
 Any response, even an error page or a WebSocket-upgrade rejection, beats a connection failure. HTTP `000` / connection refused still means loopback-only.
@@ -507,7 +509,7 @@ Also worth noting while in there: Devices (OpenClaw Control → Devices) current
 
 ### Architecture note for the Windows side
 
-Per this runbook's own "Thread Closeout (2026-09-12)" section above: GJS-LAPTOP's OpenClaw Companion runs its **own** local gateway (`ws://127.0.0.1:18789`, internal to the Companion app's managed WSL layer) — it is not, today, a client of this Mac Studio's gateway. That means the fastest path to "Glee-fully talks to the Mac's models" is almost certainly **not** pairing GJS-LAPTOP to the Mac's Gateway at all, but adding LM Studio (and/or Ollama, once its LAN exposure is fixed) as a model provider inside GJS-LAPTOP's own OpenClaw, pointed at `http://10.10.1.201:1234/v1` (LM Studio) — exactly the `add-model-provider` attempt blocker 1 already describes, which is a Windows-side problem (broken `gpt-5.6-sol` model reference blocking the agent chat) unrelated to anything fixed in this update. The Mac-side reachability blocker that attempt was waiting on is now cleared for LM Studio; Ollama needs the fix above first if Glee-fully is meant to use it too.
+Per this runbook's own "Thread Closeout (2026-09-12)" section above: GJS-LAPTOP's OpenClaw Companion runs its **own** local gateway (`ws://127.0.0.1:18789`, internal to the Companion app's managed WSL layer) — it is not, today, a client of this Mac Studio's gateway. That means the fastest path to "Glee-fully talks to the Mac's models" is almost certainly **not** pairing GJS-LAPTOP to the Mac's Gateway at all, but adding LM Studio (and/or Ollama, once its LAN exposure is fixed) as a model provider inside GJS-LAPTOP's own OpenClaw, pointed at `http://<MAC_LAN_IP>:1234/v1` (LM Studio) — exactly the `add-model-provider` attempt blocker 1 already describes, which is a Windows-side problem (broken `gpt-5.6-sol` model reference blocking the agent chat) unrelated to anything fixed in this update. The Mac-side reachability blocker that attempt was waiting on is now cleared for LM Studio; Ollama needs the fix above first if Glee-fully is meant to use it too.
 
 If the actual intent is closer to the SHOAL vision — one shared Mac-hosted OpenClaw Gateway that GJS-LAPTOP, an iPhone, and an iPad all pair into as clients, rather than each device running its own local OpenClaw — then the Gateway LAN exposure fix above is the blocking item, and device pairing from each client is the step after that.
 
