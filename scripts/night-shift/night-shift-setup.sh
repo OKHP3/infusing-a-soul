@@ -6,17 +6,27 @@ TODAY=$(date +%F)
 
 echo "== 1. Preflight"
 command -v openclaw >/dev/null || { echo "FAIL: openclaw CLI not on PATH"; exit 1; }
-WINLOCAL=""
-for m in /mnt/c $(findmnt -rn -t drvfs,9p,virtiofs -o TARGET 2>/dev/null); do
-  for d in "$m"/Users/*/OKH-Local; do [ -d "$d" ] && { WINLOCAL="$d"; break 2; }; done
-done
-if [ -n "$WINLOCAL" ]; then
-  WIN="$WINLOCAL/night-shift"
-  echo "ok: Windows drive found; queue will live in $WIN"
-else
-  WIN="$WS/night-shift"
-  echo "note: no Windows drive mounted in this distro; queue will live inside the workspace (use the PowerShell helpers)"
+QUEUE="$WS/night-shift"
+WIN="$QUEUE"
+if [ -n "${1:-}" ]; then
+  # ns-setup passes the invoking user's OKH-Local path. Companion may have no Windows mount.
+  windows_path=$(printf '%s' "$1" | base64 -d)
+  if local_path=$(wslpath -u "$windows_path" 2>/dev/null) && [[ "$local_path" == /* && -d "$local_path" ]]; then
+    WIN="$local_path/night-shift"
+  fi
 fi
+
+# Never follow a previous user's link, including when the current profile is unmounted.
+if [ -L "$QUEUE" ]; then
+  if [ "$WIN" = "$QUEUE" ] || [ "$(readlink "$QUEUE")" != "$WIN" ]; then
+    echo "FAIL: existing workspace queue points elsewhere. Review the link before running setup." >&2
+    exit 1
+  fi
+elif [ "$WIN" != "$QUEUE" ] && [ -e "$QUEUE" ]; then
+  echo "FAIL: a local queue already exists. Review it before switching to Windows storage." >&2
+  exit 1
+fi
+echo "Queue location: $WIN"
 
 echo "== 2. Queue folders"
 mkdir -p "$WIN/inbox" "$WIN/results"
@@ -35,9 +45,9 @@ echo "created queue.md with one smoke-test task"
 else echo "queue.md already exists, left untouched"; fi
 
 echo "== 3. Link the folder into the agent workspace"
-if [ "$WIN" = "$WS/night-shift" ]; then echo "queue is already inside the workspace"
-elif [ -L "$WS/night-shift" ]; then echo "link exists"
-else ln -s "$WIN" "$WS/night-shift"; echo "linked $WS/night-shift -> $WIN"; fi
+if [ "$WIN" = "$QUEUE" ]; then echo "queue is already inside the workspace"
+elif [ -L "$QUEUE" ]; then echo "link exists"
+else ln -s "$WIN" "$QUEUE"; echo "linked $QUEUE -> $WIN"; fi
 
 echo "== 4. Night Shift procedure (workspace/NIGHT-SHIFT.md)"
 [ -f "$WS/NIGHT-SHIFT.md" ] && cp "$WS/NIGHT-SHIFT.md" "$WS/NIGHT-SHIFT.md.bak"

@@ -9,7 +9,12 @@ function Invoke-NSBash([string]$Cmd) { wsl -d $NS_Distro -u openclaw -- bash -lc
 function Invoke-NSScript([string]$Name, [string]$Arg = '') {
   Get-Content -Raw "$NS_Here\$Name" | wsl -d $NS_Distro -u openclaw -- bash -c "tr -d '\r' > /tmp/$Name && bash -l /tmp/$Name $Arg < /dev/null"
 }
-function ns-setup { Invoke-NSScript 'night-shift-setup.sh' }
+function ns-setup {
+  if ([string]::IsNullOrWhiteSpace($env:USERPROFILE)) { throw 'A Windows user profile is required for ns-setup.' }
+  # Invoke-NSScript builds a Bash command. Keep the path one argument even with spaces or apostrophes.
+  $localPath = Join-Path -Path $env:USERPROFILE -ChildPath 'OKH-Local'
+  Invoke-NSScript 'night-shift-setup.sh' ([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($localPath)))
+}
 function ns-diag  { Invoke-NSScript 'diag-tools.sh' }
 function ns-fix   { Invoke-NSScript 'fix-harden.sh' }
 

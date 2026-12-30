@@ -39,6 +39,8 @@ Add-Content -Path $PROFILE -Value '. "$env:USERPROFILE\OKH-Local\04_GitHub_Mirro
 ns-setup
 ```
 
+`ns-setup` requires `USERPROFILE` and passes the invoking user's `%USERPROFILE%\OKH-Local` to WSL. When that directory is mounted, the queue lives in its `night-shift` subfolder. Otherwise, or when running the shell script directly without an argument, the queue stays in the gateway workspace. Setup stops before writing if an existing workspace link points elsewhere or a local queue would be hidden. Review the existing queue before changing storage.
+
 ## Notes
 
 - `ns-add` reads the raw typed line, so commas survive. Wrap tasks containing `( ) $ @ ; &` in single quotes.
