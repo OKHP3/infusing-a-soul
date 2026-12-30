@@ -95,7 +95,7 @@ Persona-local `workspace/AGENTS.md` files apply only to their own persona direct
 1. Read this guide and the nearest persona-local guidance before editing a file.
 2. Inspect the current worktree and preserve any existing user changes.
 3. Keep persona identity, operating procedures, connected services, and source references in their designated files.
-4. Do not add credentials, private endpoint data beyond what is already intentionally documented, or machine-specific secrets.
+4. Do not add credentials, machine-specific secrets, or private endpoint data. Use placeholders such as `<MAC_TAILNET_IP>` for addresses, host names and network names, and read real values from environment variables.
 5. Keep deployable workspace files compact. The template targets about 300 words for `SOUL.md`, numbered procedures for `AGENTS.md`, and one section per connected service in `TOOLS.md`. The combined target is under 1,500 words.
 6. Preserve standalone punchy lines in authored writing. Do not consolidate them into paragraphs.
 7. Do not use em dashes in generated content. Follow the OverKill Hill P3 brand rule that AutoCAD version references use R10 when relevant.

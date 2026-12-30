@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Route the gateway to the Mac Studio over Tailscale and keep the laptop GPU as fallback + utility.
-# Usage (via ns-tailnet): tailnet-routing.sh [MAC_TAILNET_IP] [LAPTOP_CTX]
+# Usage (via ns-tailnet): tailnet-routing.sh MAC_TAILNET_IP [LAPTOP_CTX]
 # Stops before changing anything if LM Studio is not reachable over the tailnet from inside this distro.
 set -u
-MAC="${1:-100.87.4.93}"          # overkill-hills-mac-studio (Tailscale). Tailscale IPs are stable per device.
+MAC="${1:?pass the Mac Tailscale address as argument 1}"  # Tailscale IPs are stable per device.
 CTX="${2:-16384}"                # must match OLLAMA_CONTEXT_LENGTH (see gpu-tune.sh)
 PRIMARY="mistral-small-3.2-24b-instruct-2506-mlx"
 LOCAL="granite4.1:3b"

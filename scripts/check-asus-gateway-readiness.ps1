@@ -5,11 +5,11 @@ param(
     [string]$DiagnosticsLogPath = (Join-Path $env:LOCALAPPDATA "OpenClawTray\Logs\diagnostics.jsonl"),
     [int]$DiagnosticsLogMaxAgeHours = 24,
     [string]$StartupNamePattern = "*OpenClaw*",
+    # Set the OKH_MAC_LAN_IP user environment variable, or pass host:port pairs.
     [string[]]$RequiredEndpoints = @(
-        "10.10.1.201:1234",
-        "10.10.1.201:11434",
-        "10.10.1.201:6333",
-        "10.10.1.201:8888"
+        if ($env:OKH_MAC_LAN_IP) {
+            foreach ($port in 1234, 11434, 6333, 8888) { "$($env:OKH_MAC_LAN_IP):$port" }
+        }
     )
 )
 
@@ -22,6 +22,10 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+if (-not $RequiredEndpoints) {
+    throw "No endpoints to check. Set OKH_MAC_LAN_IP to the Mac Studio address, or pass -RequiredEndpoints."
+}
 
 $checks = [System.Collections.Generic.List[object]]::new()
 

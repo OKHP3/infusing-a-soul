@@ -56,22 +56,22 @@
 
 OpenClaw 2026.9 and later read local tool and environment notes from this section; the workspace `TOOLS.md` is retired. These notes describe services; they do not grant tool access.
 
-All Mac Studio services are reached over Tailscale at `100.87.4.93` (`overkill-hills-mac-studio`), which works at home and away. Do not use the old LAN address.
+All Mac Studio services are reached over Tailscale at `<MAC_TAILNET_IP>` (`<MAC_HOST>`), which works at home and away. Do not use the old LAN address.
 
 ### Ollama on the Mac Studio (Primary Model)
 
-- **Endpoint**: `http://100.87.4.93:11434` (Tailscale Serve, tailnet only)
+- **Endpoint**: `http://<MAC_TAILNET_IP>:11434` (Tailscale Serve, tailnet only)
 - **Role**: Primary inference backend. All conversation flows through this.
 - **Model**: `ollama-mac/gpt-oss:20b` (also allowed: `ollama-mac/mistral-small3.1:24b`; fallback: `ollama-local/granite4.1:3b` on the laptop GPU)
 - **Notes**: Running on Mac Studio M4 Max. Do not attempt to change or switch models at runtime. Do not pull or remove models. Use only models already loaded.
 
 ### LM Studio on the Mac Studio (not reachable from this laptop)
 
-- Since 2026-11-06 LM Studio serves only on the Mac's loopback with token auth, so `http://100.87.4.93:1234` does not answer from here. Do not route requests to it.
+- Since 2026-11-06 LM Studio serves only on the Mac's loopback with token auth, so `http://<MAC_TAILNET_IP>:1234` does not answer from here. Do not route requests to it.
 
 ### Qdrant (Vector Search)
 
-- **Endpoint**: `http://100.87.4.93:6333`
+- **Endpoint**: `http://<MAC_TAILNET_IP>:6333`
 - **Role**: Semantic memory and vector search for session context, document retrieval, and knowledge recall.
 - **Usage rules**:
   - Store conversation summaries and key facts for long-term recall.
@@ -81,7 +81,7 @@ All Mac Studio services are reached over Tailscale at `100.87.4.93` (`overkill-h
 
 ### SearXNG (Web Search)
 
-- **Endpoint**: `http://100.87.4.93:8888`
+- **Endpoint**: `http://<MAC_TAILNET_IP>:8888`
 - **Role**: Privacy-respecting web search for current information.
 - **Usage rules**:
   - Use when the user asks about current events, products, prices, or anything requiring live data.

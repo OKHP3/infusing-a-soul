@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Find every place the gateway still points at the Mac's LAN address, and optionally repoint it to Tailscale.
-# Usage (via ns-route): route-check.sh [fix]
+# Usage (via ns-route): route-check.sh check|fix LAN_IP TAILNET_IP
 # Why: in models "merge" mode, a non-empty baseUrl in an agent's generated models.json
 # wins over models.providers.*.baseUrl in openclaw.json, so a config-only change is not enough.
 set -u
-OLD="10.10.1.201"; NEW="100.87.4.93"; MODE="${1:-check}"
+MODE="${1:-check}"
+OLD="${2:?pass the Mac LAN address as argument 2}"; NEW="${3:?pass the Mac Tailscale address as argument 3}"
 cd "$HOME/.openclaw" || exit 1
 echo "== 1. Files under ~/.openclaw still naming the LAN address ($OLD)"
 hits=$(grep -rIl --exclude='*.bak*' --exclude-dir=sessions --exclude-dir=transcripts "$OLD" . 2>/dev/null)

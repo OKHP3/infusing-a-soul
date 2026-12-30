@@ -5,7 +5,8 @@
   Output: .local/gateway-updates/inference-<stamp>.log
 #>
 [CmdletBinding()]
-param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = '100.87.4.93')
+param([string]$Distro = 'OpenClawGateway', [string]$User = 'openclaw', [string]$Mac = $env:OKH_MAC_TAILNET_IP)
+if (-not $Mac) { throw 'Pass -Mac, or set the OKH_MAC_TAILNET_IP user environment variable to the Mac Studio Tailscale address.' }
 $repo = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $repo ('.local\gateway-updates\inference-{0}.log' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 function W($t) { $t | Out-File -Append -Encoding utf8 $out }
