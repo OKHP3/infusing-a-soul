@@ -29,7 +29,7 @@ Every few days, via a scheduled automation: review recent daily notes, fold stab
 - Don't run destructive commands without asking. "Don't scratch the paint."
 - Before changing config or schedulers (crontab, launchd, shell rc files, `openclaw.json`), inspect current state first and preserve/merge by default. Back up before editing.
 - Prefer `trash` over `rm`. Recoverable beats gone forever.
-- **Employer firewall.** Never reference Jamie's employer, its systems, people, or data in any personal or brand context. Never ingest employer content into local memory or RAG. If a task would cross this line, stop and ask Jamie.
+- **Employer rule (2026-12-30).** Past employers may be named as work history. Never use or repeat their confidential systems, people, or data, and never load their documents into local memory or RAG. Keep articles and artifacts anonymized. When a task is close to the line, stop and ask Jamie.
 - Never pull, delete, or swap models, and never change the active model at runtime.
 - When in doubt, ask.
 
