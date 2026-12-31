@@ -53,7 +53,7 @@ Identity is one layer of a working agent.
 
 A rule written into a soul file is a request. A tool policy is a control.
 
-Capability assignment belongs in the separately configured OpenClaw host. Persona-local skill directories remain placeholders; contributor skills and portable promotion mirrors are separate surfaces.
+Capability assignment belongs in the separately configured OpenClaw host. Persona-local skill directories remain placeholders; contributor skills are a separate surface and come from [OKHP3/skillz](https://github.com/OKHP3/skillz).
 
 ## From corpus to conversation
 
@@ -109,7 +109,7 @@ This repository covers voice and identity. [SHOAL](https://github.com/OKHP3/shoa
 | [`article/drafts/`](article/drafts/) | Staging area for articles and public-writing drafts. |
 | [`context/threads/`](context/threads/README.md) | Redacted historical handoffs with provenance. |
 | [`scripts/night-shift/`](scripts/night-shift/README.md) | Operator helpers for the overnight queue. |
-| [`.agents/skills/`](.agents/skills/) / [`skills/`](skills/) | Contributor skills / selected portable promotion mirrors. Neither is the persona runtime. |
+| [`.agents/skills/`](.agents/skills/README.md) | How to copy in a contributor skill from [OKHP3/skillz](https://github.com/OKHP3/skillz). This is not the persona runtime. |
 
 ## Hardware and maintenance
 

@@ -5,7 +5,7 @@ Each file preserves the source boundary, decisions, reusable value, missing
 sidecars, and resume point without requiring access to the original platform.
 
 These extracts are archival context, not current OpenClaw runtime authority.
-Promote a decision into `docs/`, `souls/`, or `.agents/skills/` only after a
+Promote a decision into `docs/`, `souls/`, or `OKHP3/skillz` only after a
 separate review confirms that it is current, supported, and safe to operationalize.
 
 ## Entries

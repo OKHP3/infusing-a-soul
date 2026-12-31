@@ -16,3 +16,6 @@ screenshots/
 playwright-report/
 test-results/
 
+# Skills copied in from OKHP3/skillz for local use
+/.agents/skills/*
+!/.agents/skills/README.md
