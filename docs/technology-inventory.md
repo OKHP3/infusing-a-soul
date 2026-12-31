@@ -83,11 +83,11 @@ Read-only version requests to the documented Mac Qdrant, Ollama, and Open WebUI 
 | Markdown / GitHub Flavored Markdown | Corpus and persona files; no renderer pin | [CommonMark `0.31.2`](https://spec.commonmark.org/) is a reference, not a verified renderer setting |
 | Mermaid renderer | Not a root dependency and not present in the app lockfile | npm `mermaid` `12.2.0` is reference-only; do not install it as part of this inventory |
 | Mermaid Diagram Sync Assistant | Optional managed GitHub integration; app version is not exposed by repository files | Version unknown; inspect the integration in GitHub if it becomes relevant |
-| YAML | Workflow, skill metadata, and fixtures; no edition pin | [YAML `1.2.2`](https://yaml.org/spec/1.2.2/); consumers have their own subsets |
+| YAML | Workflows and Dependabot configuration; no edition pin | [YAML `1.2.2`](https://yaml.org/spec/1.2.2/); consumers have their own subsets |
 | JSON | Schemas, fixtures, catalogs, and audit data | [RFC 8259](https://www.rfc-editor.org/info/rfc8259/) |
 | ECMAScript | `.mjs` / `.cjs` contributor utilities; no target edition pin | [ECMA-262 edition 17, ECMAScript 2026](https://ecma-international.org/publications-and-standards/standards/ecma-262/); actual execution is governed by Node |
 | Local model artifacts | Persona TOOLS names `lmstudio/lfm2-24b-a2b-mlx` and `mistral-small3.1:24b` | Tags do not establish immutable revision, quantization, digest, or newest suitable model; record these on the model host |
-| Repository-local skills | Seven private package manifests say `0.1.0`; other skill versions and source provenance live in their metadata | Review against their canonical source; do not reinterpret skill version numbers as runtime dependency pins |
+| Contributor skills | None tracked here since 2026-12-31; [OKHP3/skillz](https://github.com/OKHP3/skillz) is the one source | Versions and provenance live in skillz; do not reinterpret skill version numbers as runtime dependency pins |
 
 React, TypeScript, Vite, and Tailwind CSS are app dependencies with exact lockfile versions shown above. Mermaid is a package-registry reference only, not an app dependency; the optional sync assistant is managed outside this checkout and has no known app version. pnpm and Yarn remain references, not installed root package managers. DMN and protocols such as HTTP, WebSocket, and gRPC are contracts, not independently installed repository packages.
 
@@ -97,7 +97,7 @@ ChatGPT, Claude, Codex, Notion, Replit, browsers, and editors are authoring or i
 
 The links beside rows identify claim sources and publishers. Automated release values were retrieved by the fresh read-only audit on 2026-10-22; they describe upstream release research, not installed versions. Manual values use the linked official reference; where the Replit Agent could not read a source, the independent coordinator observation or remaining uncertainty is identified. The machine-readable ledger is [technology-versions.json](technology-versions.json), including retrieval time, baseline commit, installed/source evidence, parser, source, and follow-up.
 
-Local evidence: tracked manifests and executable imports under `.agents/skills/` and `skills/`; [workflow](../.github/workflows/check-technology-versions.yml); [readiness checker](../scripts/check-asus-gateway-readiness.ps1); [September runbook](asus-gateway-runbook.md); [August closeout](../context/threads/2026-08-02-asus-gateway-runtime-closeout.md); persona TOOLS files; direct version commands and Windows executable/registry metadata.
+Local evidence: tracked manifests and executable imports, which at the review date included skill copies under `.agents/skills/` and `skills/` (retired 2026-12-31); [workflow](../.github/workflows/check-technology-versions.yml); [readiness checker](../scripts/check-asus-gateway-readiness.ps1); [September runbook](asus-gateway-runbook.md); [August closeout](../context/threads/2026-08-02-asus-gateway-runtime-closeout.md); persona TOOLS files; direct version commands and Windows executable/registry metadata.
 
 | Consequential claim | Tier | Evidence | Consequence if false | Next check |
 | --- | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ The workflow has read-only repository access and issue-write permission only in 
 | Owner / scope | Trigger and procedure | Acceptance and rollback |
 | --- | --- | --- |
 | Repository maintainer: Actions | Review Dependabot release notes and runner compatibility, run PR checks, merge | Green audit tests; revert the action pin if checks regress |
-| Repository maintainer: Python | Stable patches resolve automatically; change both workflow series selectors after a new-series compatibility review | Audit tests and applicable skill Python tests on the candidate; revert selectors if needed |
+| Repository maintainer: Python | Stable patches resolve automatically; change both workflow series selectors after a new-series compatibility review | Audit tests on the candidate; revert selectors if needed |
 | Host owner: Node, npm, PowerShell, Git, CLI | Review the daily report; inventory the correct host; use its existing package manager | Run the relevant utility tests and version commands; retain previous installer/runtime |
 | Gateway owner: OpenClaw and Companion | Record both installed versions and gateway Node; back up state/config securely; review migration notes; use each product's stable updater | Gateway starts, workspace files load, primary model responds, and owner-authorized channel test passes; restore supported backup/version on failure |
 | Mac service owner: LM Studio, Ollama, Qdrant, Open WebUI | Record app/image versions and digests; back up model/config/data metadata and persistent volumes; upgrade one service at a time | Inference responds with the same chosen model, vector data survives, UI works; roll back with migration-compatible backup |

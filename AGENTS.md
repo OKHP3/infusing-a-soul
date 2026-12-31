@@ -9,7 +9,7 @@
 - **External runtime**: OpenClaw agents using the files under each persona's `workspace/` directory
 - **Current checkout status**: Documentation is active, but implementation and deployment status varies by persona
 
-This checkout contains Markdown guidance, persona configuration, research material, templates, corpus staging directories, local agent skills, Python and Node contributor utilities, a PowerShell readiness checker, a scheduled technology audit, and a source-controlled React/Vite field-guide application. The app has a browser-side Pyodide workbench; its source and build do not establish that it has been deployed.
+This checkout contains Markdown guidance, persona configuration, research material, templates, corpus staging directories, Python and Node contributor utilities, a PowerShell readiness checker, a scheduled technology audit, and a source-controlled React/Vite field-guide application. The app has a browser-side Pyodide workbench; its source and build do not establish that it has been deployed.
 
 ## Mission and vision
 
@@ -25,12 +25,13 @@ In scope:
 - Persona research, source-corpus organization, distillation methodology, and deployable OpenClaw workspace files.
 - The React/Vite field-guide source, its public browser assets, and generated public metadata content.
 - Documentation under `docs/`, writing drafts under `article/`, and source-material staging under `corpus/`.
-- Persona packages under `souls/` and repository-local skills under `.agents/skills/`.
+- Persona packages under `souls/`.
 
 Out of scope unless explicitly requested:
 
 - OpenClaw gateway configuration, model downloads, service changes, or deployment to another machine.
 - Changes to related repositories, Notion pages, Discord, Qdrant, SearXNG, LM Studio, or Ollama.
+- Editing agent skills. `OKHP3/skillz` is the one skills source, so changes go there.
 - Inventing persona facts, source-corpus contents, runtime guarantees, roadmap commitments, or validation results.
 
 ## Repository structure
@@ -58,8 +59,7 @@ Out of scope unless explicitly requested:
 - `souls/larry-the-lobster/`: authored Larry persona package with deployable workspace files and a research corpus.
 - `souls/askjamie/`: correspondence-voice persona. Workspace files drafted 2026-09-27; not deployed.
 - `souls/murderbird/`: OKHP3 sentinel persona (editor and red team). Workspace files drafted 2026-09-27; not deployed.
-- `.agents/skills/`: active repository-local skills, references, evaluations, and validation helpers.
-- `skills/`: selected portable skill promotion mirrors. This is separate from the active `.agents/skills/` surface and requires provenance review before removal or replacement.
+- `.agents/skills/`: a README that explains how to copy a skill in from `OKHP3/skillz` for local use. Do not commit skill copies there. The copies kept here and in a root `skills/` mirror were retired on 2026-12-31.
 - `CLAUDE.md`: short pointer to this root guide.
 
 Each persona's `workspace/` files have a narrower content role:
@@ -72,7 +72,7 @@ Persona-local `workspace/AGENTS.md` files apply only to their own persona direct
 
 ## Technology and runtime model
 
-- The repository includes Markdown, JSON, and YAML content, repository-local skill assets and scripts, and a React/Vite static field guide. Python audit utilities use the standard library; the content generator and its tests use Node built-ins. See the technology inventory for host and upstream versions.
+- The repository includes Markdown, JSON, and YAML content, and a React/Vite static field guide. Python audit utilities use the standard library; the content generator and its tests use Node built-ins. See the technology inventory for host and upstream versions.
 - `.replit` declares the `nodejs-24` and `python-base-3.13` modules. The Vite development server uses port 5000 and allows `localhost` plus the `.replit.dev` host suffix.
 - The Pyodide release used by the browser workbench is 314.0.7. This is a Pyodide version, not a Python-language version. Python code executes in the browser; the browser downloads Pyodide runtime files from jsDelivr on first use. Do not describe the workbench as a security sandbox.
 - The generator reads only the root `README.md` methodology metadata and `README.md` files for non-template persona directories. It copies only the validated public metadata fields into `src/generated/public-content.ts`; it must not read persona `workspace/`, `TOOLS.md`, or corpus content.
@@ -107,7 +107,7 @@ Persona-local `workspace/AGENTS.md` files apply only to their own persona direct
 
 For field-guide source changes, run `npm ci`, `npm run test:content`, `npm run check`, and `npm run build`. `npm run dev` starts the Vite development server on port 5000. These commands validate source and build output; they do not deploy or publish the application. No deployment is evidenced by a successful local build.
 
-Run version-audit tests with `py -3 -m unittest discover -s tests -v` on Windows, or `python -m unittest discover -s tests -v` on Linux. Skill-local test commands remain scoped to their packages.
+Run version-audit tests with `py -3 -m unittest discover -s tests -v` on Windows, or `python -m unittest discover -s tests -v` on Linux.
 
 Run `py -3 scripts/check-technology-versions.py` for a read-only upstream audit. Reports go to ignored `.local/technology-audit/`. Exit codes are 0 for unchanged automated baselines, 2 for new releases, and 1 for source failures or regressions. Unknown installed versions and manual tracks remain unknown even when the command succeeds.
 

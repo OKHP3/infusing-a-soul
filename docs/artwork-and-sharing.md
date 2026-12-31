@@ -14,7 +14,7 @@ This project uses the same sequence: identity, invitation, experience, evidence,
 
 The artwork was authored for this repository on September 27, 2026. No Chai Chasers artwork or persona source material was copied into the assets.
 
-- Primary profile: [OverKill Hill v1.1.0](../.agents/skills/okhp3-overkill-hill-brand/references/overkill-hill.yaml), using its declared espresso `#2a2320`, teal `#1c3a34`, amber `#e6a03c`, and paper `#f6f2ee` colors. Confidence is high for the declared palette; the layered-frame and spark composition is a new interpretation.
+- Primary profile: [OverKill Hill v1.1.0](https://github.com/OKHP3/skillz/blob/main/universal/okhp3-overkill-hill-brand/references/overkill-hill.yaml), using its declared espresso `#2a2320`, teal `#1c3a34`, amber `#e6a03c`, and paper `#f6f2ee` colors. Confidence is high for the declared palette; the layered-frame and spark composition is a new interpretation.
 - Meaning: nested architectural frames reduce toward one distinct spark. The motif connects source material, distillation, and identity without depicting a real person or implying sentience.
 - Typography: system sans-serif and monospace fallbacks, rendered with Arial and Consolas. The profile's custom font families are not bundled or required. No font files were redistributed.
 - Format: static SVG source plus PNG/ICO exports. No animation, external scripts, embedded network resources, or tracking.

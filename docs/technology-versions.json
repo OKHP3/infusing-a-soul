@@ -401,7 +401,7 @@
       "source": "https://yaml.org/spec/1.2.2/",
       "reviewed_version": "1.2.2",
       "recorded_version": null,
-      "evidence": "Workflow, skill metadata, fixtures; local minimal parser is not a full YAML implementation",
+      "evidence": "Workflows and Dependabot configuration; no YAML library dependency",
       "follow_up": "Validate against the actual consumer; review format changes annually."
     },
     {
@@ -411,7 +411,7 @@
       "source": "https://www.rfc-editor.org/info/rfc8259/",
       "reviewed_version": "RFC 8259",
       "recorded_version": null,
-      "evidence": "Skill schemas, fixtures, metadata, and version manifest",
+      "evidence": "App and TypeScript configuration, persona packs, lockfile, and version manifest",
       "follow_up": "Validate JSON and schema contracts when changing files; standard-library parsers need no extra package."
     },
     {
